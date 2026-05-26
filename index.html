@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antigravity Calc — Calculadora Científica Premium</title>
+    
+    <!-- Google Fonts - Outfit & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-decorations">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <main class="calculator-container" id="calculatorApp">
+        <!-- Barra de Cabeçalho / Controles Superiores -->
+        <header class="calc-header">
+            <div class="brand">
+                <span class="brand-dot"></span>
+                <h1>Antigravity</h1>
+            </div>
+            
+            <div class="header-actions">
+                <!-- Toggle de Unidade Angular -->
+                <button id="angleToggle" class="badge-btn" aria-label="Alternar entre Graus e Radianos">DEG</button>
+                
+                <!-- Toggle de Layout Padrão vs Científico -->
+                <button id="modeToggle" class="badge-btn" aria-label="Alternar modo científico">CIENTÍFICO</button>
+                
+                <!-- Histórico -->
+                <button id="historyBtn" class="icon-btn" aria-label="Ver histórico de cálculos">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                </button>
+                
+                <!-- Alternador de Tema -->
+                <button id="themeToggle" class="icon-btn" aria-label="Alternar tema de cores">
+                    <svg class="sun-icon" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                    <svg class="moon-icon" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Display da Calculadora -->
+        <section class="calc-display-wrapper">
+            <div class="display-lines">
+                <!-- Linha 1: Expressão matemática atual -->
+                <div id="displayExpression" class="display-expression" aria-live="polite" placeholder="0"></div>
+                <!-- Linha 2: Entrada ativa / Resultado -->
+                <div class="display-main-row">
+                    <span id="errorIndicator" class="error-badge" style="display: none;">Erro</span>
+                    <input type="text" id="displayInput" class="display-input" value="0" readonly aria-label="Resultado ou entrada atual">
+                </div>
+            </div>
+            
+            <div class="display-footer">
+                <span id="angleIndicator" class="active-badge">Graus</span>
+                <button id="copyBtn" class="copy-btn" title="Copiar Resultado" aria-label="Copiar resultado para a área de transferência">
+                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    Copiar
+                </button>
+            </div>
+        </section>
+
+        <!-- Barra de Memória -->
+        <section class="memory-bar">
+            <button data-action="mc" class="mem-btn" aria-label="Limpar memória">MC</button>
+            <button data-action="mr" class="mem-btn" aria-label="Recuperar memória">MR</button>
+            <button data-action="m+" class="mem-btn" aria-label="Adicionar à memória">M+</button>
+            <button data-action="m-" class="mem-btn" aria-label="Subtrair da memória">M-</button>
+            <button data-action="ms" class="mem-btn" aria-label="Salvar na memória">MS</button>
+            <span id="memoryIndicator" class="mem-active-dot" style="display: none;" title="Memória com valor ativo"></span>
+        </section>
+
+        <!-- Container do Teclado -->
+        <section class="keypad-wrapper">
+            <!-- Teclado Científico (Expansível / Deslizante) -->
+            <div id="scientificKeypad" class="keypad scientific-grid collapsed">
+                <button data-value="sin(" class="key btn-function">sin</button>
+                <button data-value="cos(" class="key btn-function">cos</button>
+                <button data-value="tan(" class="key btn-function">tan</button>
+                <button data-value="asin(" class="key btn-function">sin⁻¹</button>
+                <button data-value="acos(" class="key btn-function">cos⁻¹</button>
+                <button data-value="atan(" class="key btn-function">tan⁻¹</button>
+                
+                <button data-value="^" class="key btn-function">xʸ</button>
+                <button data-value="^2" class="key btn-function">x²</button>
+                <button data-value="sqrt(" class="key btn-function">√</button>
+                <button data-value="cbrt(" class="key btn-function">³√</button>
+                <button data-value="ln(" class="key btn-function">ln</button>
+                <button data-value="log(" class="key btn-function">log</button>
+                
+                <button data-value="e" class="key btn-constant">e</button>
+                <button data-value="pi" class="key btn-constant">π</button>
+                <button data-value="!" class="key btn-function">x!</button>
+                <button data-value="e^" class="key btn-function">eˣ</button>
+                <button data-value="10^" class="key btn-function">10ˣ</button>
+                <button data-value="log2(" class="key btn-function">log₂</button>
+            </div>
+
+            <!-- Teclado Padrão -->
+            <div class="keypad standard-grid">
+                <!-- Linha 1 -->
+                <button id="clearAllBtn" class="key btn-clear">AC</button>
+                <button id="backspaceBtn" class="key btn-operator" aria-label="Apagar último caractere">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path>
+                        <line x1="18" y1="9" x2="12" y2="15"></line>
+                        <line x1="12" y1="9" x2="18" y2="15"></line>
+                    </svg>
+                </button>
+                <button data-value="%" class="key btn-operator">%</button>
+                <button data-value="÷" class="key btn-operator btn-highlight">÷</button>
+                
+                <!-- Linha 2 -->
+                <button data-value="7" class="key btn-number">7</button>
+                <button data-value="8" class="key btn-number">8</button>
+                <button data-value="9" class="key btn-number">9</button>
+                <button data-value="×" class="key btn-operator btn-highlight">×</button>
+                
+                <!-- Linha 3 -->
+                <button data-value="4" class="key btn-number">4</button>
+                <button data-value="5" class="key btn-number">5</button>
+                <button data-value="6" class="key btn-number">6</button>
+                <button data-value="−" class="key btn-operator btn-highlight">−</button>
+                
+                <!-- Linha 4 -->
+                <button data-value="1" class="key btn-number">1</button>
+                <button data-value="2" class="key btn-number">2</button>
+                <button data-value="3" class="key btn-number">3</button>
+                <button data-value="+" class="key btn-operator btn-highlight">+</button>
+                
+                <!-- Linha 5 -->
+                <button id="negateBtn" class="key btn-number">±</button>
+                <button data-value="0" class="key btn-number">0</button>
+                <button data-value="." class="key btn-number">.</button>
+                <button id="equalsBtn" class="key btn-equals">=</button>
+            </div>
+        </section>
+
+        <!-- Painel Lateral de Histórico (Deslizante) -->
+        <aside id="historyPanel" class="history-panel collapsed" aria-label="Histórico de cálculos">
+            <div class="history-header">
+                <h2>Histórico</h2>
+                <button id="closeHistoryBtn" class="icon-btn" aria-label="Fechar histórico">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            
+            <div id="historyList" class="history-list">
+                <!-- Exemplo dinâmico:
+                <div class="history-item">
+                    <div class="history-item-expr">2 + 2</div>
+                    <div class="history-item-res">4</div>
+                </div>
+                -->
+                <div class="history-empty">Nenhum cálculo recente</div>
+            </div>
+            
+            <div class="history-footer">
+                <button id="clearHistoryBtn" class="danger-btn">Limpar Tudo</button>
+            </div>
+        </aside>
+    </main>
+
+    <footer class="footer-note">
+        <p>Desenvolvido com foco em segurança extrema (Sem eval) e acessibilidade.</p>
+    </footer>
+
+    <script src="calculator.js"></script>
+</body>
+</html>
